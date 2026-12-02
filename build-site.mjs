@@ -27,4 +27,14 @@ out("index.html", fix(rd("./gas-dist/mini.html")));    // 開花鑑定ミニ（S
 out("kantei.html", fix(rd("./gas-dist/app.html")));    // 鑑定士用
 out("guest.html", fix(rd("./gas-dist/guest.html")));   // 相手に見せる画面
 out(".nojekyll", "");
-if (/__EXEC_URL__/.test(fs.readdirSync(new URL("./site-dist/", import.meta.url)).map(f => rd("./site-dist/" + f)).join(""))) throw new Error("__EXEC_URL__ が残っています");
+// 申込用の短いURL（https://yui-kaika.github.io/apply）：開くと申込文の入った公式LINEに切り替わる
+const APPLY = "https://line.me/R/oaMessage/@643bhamh/?" + encodeURIComponent("開花鑑定申込\n①お名前：\n②生年月日：\n③性別：\n④ご希望の日時（2〜3つ）：");
+fs.mkdirSync(new URL("./site-dist/apply/", import.meta.url), { recursive: true });
+out("apply/index.html", `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開花鑑定のお申し込み</title><meta name="description" content="タップすると、申込文の入った公式LINEが開きます。">
+<meta property="og:title" content="開花鑑定のお申し込み"><meta property="og:description" content="申込文が入るので、書き込んで送るだけ🌸"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}/apply/"><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=${APPLY}">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f0e5;color:#28231f;font-family:sans-serif;text-align:center}a{display:inline-block;margin-top:16px;padding:14px 28px;border-radius:999px;background:#06c755;color:#fff;font-weight:700;text-decoration:none}</style>
+<script>location.replace(${JSON.stringify(APPLY)});</script></head>
+<body><div><p>公式LINEを開いています…</p><a href="${APPLY}">開かないときはこちら</a></div></body></html>`);
+if (/__EXEC_URL__/.test(fs.readdirSync(new URL("./site-dist/", import.meta.url)).filter(f => f.endsWith(".html")).map(f => rd("./site-dist/" + f)).join(""))) throw new Error("__EXEC_URL__ が残っています");
