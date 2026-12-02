@@ -1,0 +1,38 @@
+# 開花鑑定システムの画面を GitHub Pages に公開する。
+# 画面ファイルは Apps Script（Googleドライブの「開花鑑定システム_画面ファイル」）から取ってくる。
+# 更新したら Actions →「deploy」→「Run workflow」。1時間ごとにも自動で取り直す。
+name: deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 画面ファイルを取ってくる
+        run: |
+          mkdir -p gas-dist
+          for f in app.html guest.html mini.html; do
+            curl -fsSL "https://script.google.com/macros/s/AKfycbyLRZ5cN50C0lkVyacuwhmJTEtvFZe-J3NRmrOUKj0t27bICuFuDJdNHtiex_7Uc4FDJA/exec?p=site&f=$f" -o "gas-dist/$f"
+            grep -q "<html" "gas-dist/$f"
+          done
+          node build-site.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-dist
+      - id: d
+        uses: actions/deploy-pages@v4
